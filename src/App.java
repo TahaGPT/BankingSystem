@@ -1,8 +1,9 @@
-import java.util.*;
-import model.*;
 
+import ui.*;
 public class App {
     public static void main(String[] args) {
+        ConsoleUI ui = new ConsoleUI();
+        ui.start();
     }
         
 }

@@ -29,6 +29,10 @@ public abstract class Account {
         return balance;
     }
 
+    public void checkBalance() {
+        System.out.println("Name : " + owner.getName() + ", Balance : " + balance);
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -40,8 +44,9 @@ public abstract class Account {
     }
 
     public void printStatement() {
-        System.out.println("\n=== Statement for " + owner.getName() + " (Account " + accountNumber + ") ===");
+        System.out.println("========================================");
         System.out.println(owner);
+        System.out.println("\n=== Statement for " + owner.getName() + " (Account " + accountNumber + ") ===");
         System.out.println("Created: " + createdAt);
         if (transactions.isEmpty())
             System.out.println("(No transactions yet)");
@@ -53,14 +58,6 @@ public abstract class Account {
         System.out.println("Current Balance: " + balance + "\n");
     }
 
-    public double calculateZakat() {
-        if (balance >= 20000) {
-            return (balance * 2.5) / 100;
-        }
-        return 0.0;
-
-    }
-
     public void displayAllDeductions() {
         System.out.println("Deductions for account " + accountNumber + ":");
         for (Transaction t : transactions) {
@@ -68,6 +65,40 @@ public abstract class Account {
                 System.out.println(t);
             }
         }
+    }
+
+    public void transferAmount(Account destinationAccount, double amount) {
+        if (amount <= 0) {
+            System.out.println("Transfer amount must be positive");
+            return;
+        }
+        if (amount > this.balance) {
+            System.out.println("Insufficient funds for transfer");
+            return;
+        }
+
+        this.makeWithdrawal(amount);
+        destinationAccount.makeDeposit(amount);
+
+        String transferId = UUID.randomUUID().toString().substring(0, 8);
+
+        Transaction senderTransaction = new Transaction(
+                transferId + "-out",
+                amount,
+                "debit",
+                "Transfer to account " + destinationAccount.getAccountNumber(),
+                this.balance,
+                0.0);
+        this.transactions.add(senderTransaction);
+
+        Transaction receiverTransaction = new Transaction(
+                transferId + "-in",
+                amount,
+                "credit",
+                "Transfer from account " + this.accountNumber,
+                destinationAccount.getBalance(),
+                0.0);
+        destinationAccount.getTransactions().add(receiverTransaction);
     }
 
     public abstract void makeDeposit(double amount);

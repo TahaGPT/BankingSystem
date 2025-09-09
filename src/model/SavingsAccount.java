@@ -18,10 +18,33 @@ public class SavingsAccount extends Account {
         SavingsAccount.interestRate = interestRate;
     }
 
-    public void applyInterest() {
+    public double applyInterest() {
         double interest = balance * (interestRate / 100);
         balance += interest;
-        transactions.add(new Transaction(UUID.randomUUID().toString(), interest, "credit", "Interest Applied", balance, 0.0));
+        transactions.add(new Transaction(UUID.randomUUID().toString().substring(0, 8) + "-in", interest, "credit",
+                "Interest Applied", balance, 0.0));
+        System.out.println("Interest of " + interest + " has been applied. New balance: " + balance);
+        return interest;
+    }
+
+    public double calculateZakat() {
+        if (balance >= 20000) {
+            return (balance * 2.5) / 100;
+        }
+        return 0.0;
+
+    }
+
+    public void deductZakat() {
+        double zakat = calculateZakat();
+        if (zakat > 0) {
+            balance -= zakat;
+            transactions.add(new Transaction(UUID.randomUUID().toString().substring(0, 8) + "-out", zakat, "debit",
+                    "Zakat Deducted", balance, 0.0));
+            System.out.println("Zakat of " + zakat + " has been deducted. New balance: " + balance);
+        } else {
+            System.out.println("No Zakat due.");
+        }
     }
 
     @Override
@@ -31,7 +54,8 @@ public class SavingsAccount extends Account {
             return;
         }
         balance += amount;
-        transactions.add(new Transaction(UUID.randomUUID().toString(), amount, "credit", "Deposit", balance, 0.0));
+        transactions.add(new Transaction(UUID.randomUUID().toString().substring(0, 8) + "-in", amount, "credit",
+                "Deposit", balance, 0.0));
         transactions.get(transactions.size() - 1).toString();
         System.out.println("Deposited: " + amount + ", New Balance: " + balance);
     }
@@ -44,10 +68,12 @@ public class SavingsAccount extends Account {
         }
         if (amount > balance) {
             System.out.println("Insufficient funds for withdrawal.");
+            System.out.println("Current Balance: " + balance + ", Attempted Withdrawal: " + amount);
             return;
         }
         balance -= amount;
-        transactions.add(new Transaction(UUID.randomUUID().toString(), amount, "debit", "Withdrawal", balance, 0.0));
+        transactions.add(new Transaction(UUID.randomUUID().toString().substring(0, 8) + "-out", amount, "debit",
+                "Withdrawal", balance, 0.0));
         System.out.println("Withdrew: " + amount + ", New Balance: " + balance);
     }
 

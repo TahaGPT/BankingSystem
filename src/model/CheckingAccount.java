@@ -31,7 +31,8 @@ public class CheckingAccount extends Account {
         }
         double fee = feeForThisTransaction();
         balance += amount - fee;
-        transactions.add(new Transaction(UUID.randomUUID().toString(), amount, "credit", "Deposit", balance, fee));
+        transactions.add(new Transaction(UUID.randomUUID().toString().substring(0, 8) + "-in", amount, "credit",
+                "Deposit", balance, fee));
     }
 
     @Override
@@ -44,10 +45,13 @@ public class CheckingAccount extends Account {
         double newBalance = balance - amount - fee;
         if (newBalance < -MAX_OVERDRAFT) {
             System.out.println("Insufficient funds for withdrawal including overdraft limit.");
+            System.out.println("Current Balance: " + balance + ", Attempted Withdrawal: " + amount + ", Fee: " + fee
+                    + ", Overdraft Limit: " + MAX_OVERDRAFT);
             return;
         }
         balance = newBalance;
-        transactions.add(new Transaction(UUID.randomUUID().toString(), amount, "debit", "Withdrawal", balance, fee));
+        transactions.add(new Transaction(UUID.randomUUID().toString().substring(0, 8) + "-out", amount, "debit",
+                "Withdrawal", balance, fee));
     }
 
     public double getTotalFeesCharged() {
@@ -60,6 +64,27 @@ public class CheckingAccount extends Account {
 
     public int getTransactionsThisMonth() {
         return transactionsThisMonth;
+    }
+
+    public double calculateTax() {
+        if (balance >= 20000) {
+            return (balance * 2.5) / 100;
+        }
+        return 0.0;
+
+    }
+
+    public double deductTax() {
+        double tax = calculateTax();
+        if (tax > 0) {
+            balance -= tax;
+            transactions.add(new Transaction(UUID.randomUUID().toString().substring(0, 8) + "-out", tax, "debit",
+                    "Tax Deducted", balance, 0.0));
+            System.out.println("Tax of " + tax + " has been deducted. New balance: " + balance);
+        } else {
+            System.out.println("No tax due.");
+        }
+        return tax;
     }
 
     @Override
